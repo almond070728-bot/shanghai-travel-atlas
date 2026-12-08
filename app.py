@@ -67,18 +67,59 @@ def home():
                     draft.update(raw=raw, recommendation_source="draft", answered=False,
                                  choices=[], profile={}, note="", interpretation=None, replies={}, prefill=None,
                                  survey=None, trip_context=(trip.get("survey") or {}).get("trip_context", trip.get("trip_context")))
-                if not draft.get("survey") and (changed or len(draft.get("prefill") or {}) != len(demo.ITEMS)):
-                    with st.spinner("正在为你准备九项出游偏好…"):
-                        draft["prefill"] = travel_ai.full_prefill(raw, draft.get("replies", {}), draft.get("note", ""))
+                if not draft.get("interpretation"):
+                    with st.spinner("正在梳理你的想法…"):
+                        reading = travel_ai.local_reading(raw)
+                        settings = travel_ai.config()
+                        if settings:
+                            try:
+                                model = travel_ai.clarify(settings, raw)
+                                if model["questions"] or not reading["questions"]:
+                                    reading = model
+                            except travel_ai.ModelError:
+                                pass
+                        draft["interpretation"] = reading
                 if draft != trip:
                     storage.save_trip(code, draft)
-                st.switch_page(PAGES["survey"])
+                st.switch_page(PAGES["clarify"])
     with aside.container(border=True, key="word_cloud"):
         st.subheader("点个词，找灵感")
         with st.container(horizontal=True, gap="small"):
             for i, word in enumerate(("自由", "出片", "松弛", "开阔", "热闹", "安静", "方便", "慢悠悠")):
                 st.button(word, key=f"cloud_{i}", on_click=add_word, args=(word,))
     ui.steps(0)
+
+
+def clarify_page():
+    reading = trip.get("interpretation")
+    if not reading:
+        st.switch_page(PAGES["home"])
+    ui.topline("梳理出游想法")
+    st.subheader("你的出游想法")
+    st.text(f"你的原话　“{trip['raw']}”")
+    if not reading.get("local"):
+        st.write(reading["reading"])
+    questions = reading["questions"]
+    st.subheader("再了解一点你的想法" if questions else "还有什么想补充？")
+    with st.form("clarification_" + storage.trip_key(code + trip["raw"])):
+        replies = {}
+        for question in questions:
+            answer = st.text_input(question, value=(trip.get("replies") or {}).get(question, ""),
+                                   placeholder="用自己的话回答，也可以直接继续", max_chars=300).strip()
+            if answer:
+                replies[question] = answer
+        note = trip.get("note", "")
+        if not questions:
+            note = st.text_input("还有哪一点会影响你选地方？", value=note, max_chars=300).strip()
+        proceed = st.form_submit_button("确认想法，查看预填问卷", type="primary")
+    if proceed:
+        if not trip.get("prefill") or replies != (trip.get("replies") or {}) or note != trip.get("note", ""):
+            with st.spinner("正在根据你的原话和回答预填问卷…"):
+                prefill = travel_ai.full_prefill(trip["raw"], replies, note)
+            context = (trip.get("survey") or {}).get("trip_context", trip.get("trip_context"))
+            storage.save_trip(code, {**trip, "prefill": prefill, "replies": replies, "note": note,
+                                     "survey": None, "trip_context": context, "recommendation_source": "draft"})
+        st.switch_page(PAGES["survey"])
 
 
 def survey_page():
@@ -308,6 +349,7 @@ def admin_page():
 
 
 PAGES = {
+    "clarify": st.Page(clarify_page, title="澄清出游想法", url_path="clarify"),
     "home": st.Page(home, title="出游需求", icon=":material/edit_location_alt:", default=True),
     "survey": st.Page(survey_page, title="修改出游偏好问卷", icon=":material/assignment:", url_path="survey"),
     "profile": st.Page(profile_page, title="出游画像", icon=":material/tune:", url_path="profile"),

@@ -117,6 +117,13 @@ LOCAL_ITEMS = {
 }
 
 
+LOCAL_ALTERNATIVES = {
+    "你脑海里想拍的是哪种画面？比如江边开阔的天际线、小红书上收藏的热门机位，或者别的场景。": ("spatial_openness", "trending_checkins"),
+    "你说的自由，更像是临时起意、不用预约就能去，还是到了喜欢的地方能多待一会儿？": ("reservation_flexibility", "stay_flexibility"),
+    "假如两处景点都喜欢，你更愿意坐地铁直达，还是下车后少走路？也可以说说别的考虑。": ("transfer_count", "walking_meters"),
+}
+
+
 def local_reading(raw):
     question = ""
     if any(word in raw for word in ("出片", "拍照")) and not any(word in raw for word in ("开阔", "机位", "打卡")):
@@ -150,6 +157,15 @@ def local_preselect(raw, replies, note):
         if reply in ("在意", "是", "想", "会", "比较在意", "非常在意", "不在意", "否", "不", "无所谓"):
             score = 1 if reply in ("不在意", "否", "不", "无所谓") else 5 if reply == "非常在意" else 4
             result[key] = {"score": score, "evidence": reply, "question": prompt}
+    for question, reply in replies.items():
+        alternatives = LOCAL_ALTERNATIVES.get(question)
+        if alternatives:
+            for index, key in enumerate(alternatives):
+                ordinal = ("前者", "第一个") if index == 0 else ("后者", "第二个")
+                selected = reply.strip(" 。！") in ordinal
+                if selected or (result.get(key, {}).get("evidence") == reply.strip()
+                                and result[key]["score"] == 4):
+                    result[key] = {"score": 5, "evidence": reply, "question": question}
     return result
 
 
