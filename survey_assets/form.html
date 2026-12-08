@@ -1,0 +1,18 @@
+<form id="survey" aria-label="出游偏好问卷">
+<header class="intro"><h1>出游偏好问卷</h1><p>本次出游，你对这些方面的在意程度有多少？</p></header>
+<ol class="steps" aria-label="问卷使用步骤">
+  <li class="step"><span class="art ticket" aria-hidden="true"></span><small>第 1 步</small><h2>填写出游偏好</h2><p>用九道题选出这次出游在意的事。</p></li>
+  <li class="step"><span class="art compass" aria-hidden="true"></span><small>第 2 步</small><h2>遇见你的旅行角色</h2><p>提交后，看看哪位折面旅人和你最合拍。</p></li>
+  <li class="step"><span class="art chart" aria-hidden="true"></span><small>第 3 步</small><h2>查看偏好明细</h2><p>展开结果，看看哪些回答决定了你的画像。</p></li>
+</ol>
+<div class="progress"><progress id="meter" aria-label="答题进度" value="0" max="9"></progress><span id="count">已答 0 / 9</span></div>
+<div id="questions"></div>
+<label id="priority-box" hidden>如果只能优先满足一项，这次你最想选哪项？ <select id="priority"></select></label>
+<div class="trip">
+<div class="context"><label for="origin">你打算从上海哪里出发？</label><input id="origin" maxlength="120" value="上海财经大学地铁站" placeholder="输入地铁站、地标或详细门牌"><small>可改为自己的出发地。提交后，在推荐页通过高德查询路线。</small></div>
+<div class="context"><label for="time-choice">从出门到回来，你有多长时间？</label>
+<div class="time-fields"><select id="time-choice"><option value="">还没定</option><option value="120">两小时</option><option value="240" selected>半天（4 小时）</option><option value="480">一天（8 小时）</option><option value="custom">自定义时长</option></select>
+<div id="duration" hidden><label>小时 <input id="hours" type="number" min="0" step="1" value="0"></label><label>分钟 <input id="minutes" type="number" min="0" max="59" step="1" value="0"></label></div></div></div>
+</div>
+<button type="submit">查看我的出游画像</button>
+</form>

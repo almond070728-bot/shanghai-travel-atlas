@@ -1,0 +1,184 @@
+{
+  "version": "questionnaire_v6",
+  "source_file": "travel-profile.js",
+  "note": "从 A 的 travel-profile.js 原样提取；v6 版排除 visit_autonomy（游览路线自主度），共 7 个维度：6 体验维度 + 1 兴趣维度。",
+  "choices": [
+    {
+      "id": "any",
+      "label": "完全不在意",
+      "score": 1
+    },
+    {
+      "id": "low",
+      "label": "不太在意",
+      "score": 2
+    },
+    {
+      "id": "nice",
+      "label": "有些在意",
+      "score": 3
+    },
+    {
+      "id": "care",
+      "label": "比较在意",
+      "score": 4
+    },
+    {
+      "id": "first",
+      "label": "非常在意",
+      "score": 5
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "transport_convenience",
+      "name": "交通便利性",
+      "items": [
+        [
+          "one_way_minutes",
+          "到景点的单程用时较短",
+          "单程省时"
+        ],
+        [
+          "transfer_count",
+          "坐公交或地铁时换乘方便",
+          "换乘方便"
+        ],
+        [
+          "walking_meters",
+          "去景点途中少走路",
+          "少走路"
+        ]
+      ]
+    },
+    {
+      "id": "reservation_flexibility",
+      "name": "预约灵活度",
+      "items": [
+        [
+          "reservation_flexibility",
+          "无需预约，临时决定出发也能入场",
+          "临时可入场"
+        ]
+      ]
+    },
+    {
+      "id": "stay_flexibility",
+      "name": "停留时间自主度",
+      "items": [
+        [
+          "stay_flexibility",
+          "景点停留时间的灵活程度",
+          "自由停留"
+        ]
+      ]
+    },
+    {
+      "id": "spatial_openness",
+      "name": "视野开阔度",
+      "items": [
+        [
+          "spatial_openness",
+          "景点的视野开阔程度",
+          "开阔视野"
+        ]
+      ]
+    },
+    {
+      "id": "quietness",
+      "name": "环境安静度",
+      "items": [
+        [
+          "quietness",
+          "环境的安静程度",
+          "安静环境"
+        ]
+      ]
+    },
+    {
+      "id": "low_crowd_interference",
+      "name": "人群通行顺畅度",
+      "items": [
+        [
+          "low_crowd_interference",
+          "出行时人群通行顺畅度",
+          "通行顺畅"
+        ]
+      ]
+    },
+    {
+      "id": "trending_checkins",
+      "kind": "interest",
+      "name": "热门打卡偏好",
+      "items": [
+        [
+          "trending_checkins",
+          "景点或路线为小红书等平台上的热门打卡地",
+          "热门打卡"
+        ]
+      ]
+    }
+  ],
+  "portraits": [
+    {
+      "id": "transport_convenience",
+      "name": "出行省时派",
+      "alt": "手持交通卡的旅人",
+      "tile": 0
+    },
+    {
+      "id": "reservation_flexibility",
+      "name": "即兴出发家",
+      "alt": "拎着挎包走出敞开大门的旅人",
+      "tile": 1
+    },
+    {
+      "id": "stay_flexibility",
+      "name": "慢游留步客",
+      "alt": "坐在长椅上画速写的旅人",
+      "tile": 3
+    },
+    {
+      "id": "spatial_openness",
+      "name": "远景收集员",
+      "alt": "在江边举起望远镜的旅人",
+      "tile": 4
+    },
+    {
+      "id": "quietness",
+      "name": "树荫寻静客",
+      "alt": "倚在树荫下安静读书的旅人",
+      "tile": 5
+    },
+    {
+      "id": "low_crowd_interference",
+      "name": "自在漫步者",
+      "alt": "背着轻便行囊自在行走的旅人",
+      "tile": 6
+    },
+    {
+      "id": "trending_checkins",
+      "name": "城市打卡客",
+      "alt": "摊开地图寻找热门打卡点的旅人",
+      "tile": 2
+    },
+    {
+      "id": "mixed",
+      "name": "多面体验派",
+      "alt": "拿着多张旅行明信片的旅人",
+      "tile": 7
+    },
+    {
+      "id": "neutral",
+      "name": "随缘旅行者",
+      "alt": "抱着一本空白旅行手记的旅人",
+      "tile": 8
+    }
+  ],
+  "scoring_rules": {
+    "交通维度": "交通便利性取 3 个子项（单程用时/换乘方便/少走路）的最高分作为维度分，同时保留 3 个子项各自原始分，便于精细匹配。",
+    "其余维度": "预约灵活度、停留时间自主度、视野开阔度、环境安静度、人群通行顺畅度、热门打卡偏好：直接取对应题目的分数。",
+    "五档分值": "完全不在意=1，不太在意=2，有些在意=3，比较在意=4，非常在意=5"
+  },
+  "profile_rules": "7 个维度分别算分，取最高分 peak：若 peak<=2 判为随缘旅行者；若只有一个维度达到 peak 且 peak>=3，判为该维度对应画像；若两个及以上维度并列 peak 且 peak>=3，判为多面体验派。"
+}
